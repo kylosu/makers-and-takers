@@ -46,9 +46,27 @@ public static class GearOriginSetup
         foreach (var def in DefDatabase<ThingDef>.AllDefsListForReading)
         {
             if (!IsJudgedGear(def)) continue;
+            bool made = craftable.Contains(def);
+            // An Odyssey unique weapon has no recipe of its own, but the colony can make its base weapon and customise it
+            // (Unique Weapons Unbound does), so it is judged as craftable when its base weapon is.
+            if (!made && UniqueBaseOf(def) is { } baseDef) made = craftable.Contains(baseDef);
             def.comps ??= new List<CompProperties>();
-            def.comps.Add(new CompProperties_GearOrigin { craftable = craftable.Contains(def) });
+            def.comps.Add(new CompProperties_GearOrigin { craftable = made });
         }
+    }
+
+    // The same pairing Unique Weapons Unbound uses: a hyperlinked non-unique weapon first, then the {Base}_Unique name.
+    private static ThingDef UniqueBaseOf(ThingDef def)
+    {
+        if (!def.HasComp(typeof(CompUniqueWeapon))) return null;
+        if (def.descriptionHyperlinks != null)
+            foreach (var link in def.descriptionHyperlinks)
+                if (link.def is ThingDef linked && linked.IsWeapon && !linked.HasComp(typeof(CompUniqueWeapon)))
+                    return linked;
+        const string suffix = "_Unique";
+        return def.defName.EndsWith(suffix)
+            ? DefDatabase<ThingDef>.GetNamedSilentFail(def.defName.Substring(0, def.defName.Length - suffix.Length))
+            : null;
     }
 
     private static void AddStatParts()

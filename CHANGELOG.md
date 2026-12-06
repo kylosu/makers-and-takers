@@ -2,6 +2,13 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Fixed
+
+- Unique weapons are now judged by who made them, like the weapon they're based on. Before, every unique weapon counted as neutral.
+- Weapons customised with Unique Weapons Unbound keep their colony-made or neutral mark when they become unique or turn back into the base weapon.
+
 ## 0.1.3 - 2026-12-03
 
 ### Changed
