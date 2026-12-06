@@ -1,1 +1,1 @@
-0.1.3: The mod settings now use number boxes instead of sliders, so you can type an exact value. Bonus and penalty boxes take a percentage.
+0.1.4: Unique weapons are now judged by who made them, like the weapon they're based on, instead of always counting as neutral. Weapons customised with Unique Weapons Unbound keep their colony-made or neutral mark when they become unique or turn back into the base weapon.

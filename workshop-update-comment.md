@@ -1,1 +1,1 @@
-0.1.3 is out. The mod settings now use number boxes instead of sliders, so you can type the exact value you want. Bonuses and penalties are entered as a percentage. Your saved values carry over.
+0.1.4 is out. A player reported that weapons turned into uniques with Unique Weapons Unbound lost their colony-made or gleaned status. They now keep it, in both directions. Unique weapons in general are now judged by who made them, like the weapon they're based on, so a unique looted from raiders counts as outside gear instead of neutral. Thanks for the report!

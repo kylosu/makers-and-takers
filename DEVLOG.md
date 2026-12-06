@@ -2,6 +2,15 @@
 
 <!-- Agent read route: read the newest entries; find others by searching `^## ` headings or `Post: not drafted`. -->
 
+## 2026-12-06: Unique weapons keep who made them
+
+- Kind: mistake-fixed
+- What changed: A player reported on Steam that weapons turned into uniques with Unique Weapons Unbound lost their colony-made or gleaned status. Unique weapons are now judged like the weapon they're based on, and the mark carries across Unique Weapons Unbound's conversion both ways. Released in 0.1.4.
+- Before: `Source/GearOrigin/GearOriginSetup.cs` at `3289690` (every unique weapon neutral, mark dropped on conversion)
+- After: commit `f7608a0`
+- Asset: not built
+- Post: not drafted
+
 ## 2026-12-03: Number boxes in the mod settings
 
 - Kind: before-after
