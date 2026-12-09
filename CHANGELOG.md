@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## 0.1.5 - 2026-12-09
+
+### Changed
+
+- Made the Gear origin stat check cheaper on RimWorld 1.7. When no ideoligion in the game has the precept, armour, insulation, accuracy and weapon damage reads skip it entirely. How gear is judged is unchanged.
+
 ## 0.1.4 - 2026-12-06
 
 ### Fixed

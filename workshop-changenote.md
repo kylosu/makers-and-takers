@@ -1,1 +1,1 @@
-0.1.4: Unique weapons are now judged by who made them, like the weapon they're based on, instead of always counting as neutral. Weapons customised with Unique Weapons Unbound keep their colony-made or neutral mark when they become unique or turn back into the base weapon.
+0.1.5: Gear origin costs less on RimWorld 1.7. When no ideoligion in your game has the Gear origin precept, armour, insulation and accuracy reads now skip the mod's check entirely. Nothing changes in how gear is judged.
