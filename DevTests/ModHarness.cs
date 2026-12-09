@@ -39,4 +39,13 @@ public sealed class ModHarness : HarnessSettings
     public override IEnumerable<Batch> CreateBatches() => Found();
 
     public override IEnumerable<string> RunAll => Found().Where(b => b.InRunAll).Select(b => b.Id);
+
+    // The shared perf batch measures a colony without the precept, the release baseline. Setting MAKERS_PERF_BELIEF to a
+    // Gear origin precept defName (such as GearOrigin_SelfMade_Liked) before launching measures a colony holding it instead.
+    public override IEnumerable<Wait> PerfSetup(BatchContext context)
+    {
+        string belief = Environment.GetEnvironmentVariable("MAKERS_PERF_BELIEF");
+        if (!string.IsNullOrEmpty(belief)) GearKit.SetBelief(context, GearKit.Believer(context).Ideo, belief);
+        return Enumerable.Empty<Wait>();
+    }
 }
