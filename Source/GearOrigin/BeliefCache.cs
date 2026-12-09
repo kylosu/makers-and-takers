@@ -24,13 +24,19 @@ public static class BeliefCache
 
     private static readonly List<(PreceptDef def, Belief belief)> beliefDefs = new List<(PreceptDef, Belief)>();
 
-    private struct Entry
+    // Never changed once made: a new one replaces it when the ideoligion's precepts change, so a reader holding one always
+    // sees an id and a belief that belong together.
+    private sealed class Entry
     {
+        public Ideo ideo;
         public int cacheId;
         public Belief belief;
     }
 
     private static readonly Dictionary<Ideo, Entry> entries = new Dictionary<Ideo, Entry>();
+    // The last entry used. Most stat reads in a row come from one ideoligion, so this usually skips the dictionary. Ideo
+    // objects belong to one game, so an entry from an old game can never match.
+    private static Entry last;
     // Entries belong to one game; a new or loaded game drops the old game's ideoligions.
     private static Game entriesGame;
 
@@ -52,16 +58,22 @@ public static class BeliefCache
 
     public static Belief Of(Ideo ideo)
     {
+        int cacheId = ideo.currentCacheId;
+        var entry = last;
+        if (entry != null && entry.ideo == ideo && entry.cacheId == cacheId) return entry.belief;
         var game = Current.Game;
         if (entriesGame != game)
         {
             entries.Clear();
             entriesGame = game;
         }
-        if (entries.TryGetValue(ideo, out var entry) && entry.cacheId == ideo.currentCacheId) return entry.belief;
-        var belief = Resolve(ideo);
-        entries[ideo] = new Entry { cacheId = ideo.currentCacheId, belief = belief };
-        return belief;
+        if (!entries.TryGetValue(ideo, out entry) || entry.cacheId != cacheId)
+        {
+            entry = new Entry { ideo = ideo, cacheId = cacheId, belief = Resolve(ideo) };
+            entries[ideo] = entry;
+        }
+        last = entry;
+        return entry.belief;
     }
 
     // Whether any ideoligion in the game holds a gear origin precept. Most stat reads come from pawns whose ideoligion has
