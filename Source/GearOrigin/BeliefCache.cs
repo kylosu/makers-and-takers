@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HarmonyLib;
 using MakersAndTakers.Model;
 using RimWorld;
 using Verse;
@@ -63,6 +64,31 @@ public static class BeliefCache
         return belief;
     }
 
+    // Whether any ideoligion in the game holds a gear origin precept. Most stat reads come from pawns whose ideoligion has
+    // none, so a game without the precept skips the per-item work entirely. Marked dirty from RecachePrecepts.
+    private static volatile bool anyBeliefDirty = true;
+    private static bool anyBelief;
+    private static Game anyBeliefGame;
+
+    internal static void MarkDirty() => anyBeliefDirty = true;
+
+    public static bool AnyBelief()
+    {
+        var game = Current.Game;
+        if (!anyBeliefDirty && anyBeliefGame == game) return anyBelief;
+        var ideos = game?.World?.ideoManager?.IdeosListForReading;
+        // Before the world exists there is nothing to cache; answer yes so nothing is wrongly skipped.
+        if (ideos == null) return true;
+        // Cleared before the scan, so a precept change during it marks the flag again.
+        anyBeliefDirty = false;
+        anyBeliefGame = game;
+        bool found = false;
+        for (int i = 0; i < ideos.Count && !found; i++)
+            found = Of(ideos[i]) != Belief.None;
+        anyBelief = found;
+        return found;
+    }
+
     // HasPrecept is a set lookup; this runs only when an ideoligion's precepts have changed.
     private static Belief Resolve(Ideo ideo)
     {
@@ -70,4 +96,10 @@ public static class BeliefCache
             if (ideo.HasPrecept(beliefDefs[i].def)) return beliefDefs[i].belief;
         return Belief.None;
     }
+}
+
+[HarmonyPatch(typeof(Ideo), "RecachePrecepts")]
+internal static class Patch_Ideo_RecachePrecepts
+{
+    private static void Postfix() => BeliefCache.MarkDirty();
 }

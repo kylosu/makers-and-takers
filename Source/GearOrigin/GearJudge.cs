@@ -16,6 +16,7 @@ public static class GearJudge
     /// <summary>How an item is judged for the pawn wearing or wielding it.</summary>
     public static Judgement Judge(Thing thing)
     {
+        if (!BeliefCache.AnyBelief()) return NotJudged;
         var pawn = HolderOf(thing);
         return pawn == null ? NotJudged : Judge(thing, pawn, out _, out _);
     }
