@@ -7,7 +7,8 @@ namespace MakersAndTakers.GearOrigin;
 
 /// <summary>
 /// Runs once after defs load: adds the origin comp to every weapon and apparel def, modded ones included, with whether a
-/// loaded recipe makes it, and adds the stat part to the stats quality scales.
+/// loaded recipe makes it, and makes the stat parts for the stats quality scales. <see cref="GearOriginHooks"/> puts the
+/// parts on the stats only while the precept is in play.
 /// </summary>
 [StaticConstructorOnStartup]
 public static class GearOriginSetup
@@ -74,16 +75,10 @@ public static class GearOriginSetup
         foreach (var name in JudgedStats)
         {
             var stat = DefDatabase<StatDef>.GetNamedSilentFail(name);
-            if (stat == null) continue;
-            stat.parts ??= new List<StatPart>();
-            stat.parts.Add(new StatPart_GearOrigin { parentStat = stat });
+            if (stat != null) GearOriginHooks.Register(stat, new StatPart_GearOrigin { parentStat = stat });
         }
 
         var dps = DefDatabase<StatDef>.GetNamedSilentFail("MeleeWeapon_AverageDPS");
-        if (dps != null)
-        {
-            dps.parts ??= new List<StatPart>();
-            dps.parts.Add(new StatPart_GearOriginNote { parentStat = dps });
-        }
+        if (dps != null) GearOriginHooks.Register(dps, new StatPart_GearOriginNote { parentStat = dps });
     }
 }

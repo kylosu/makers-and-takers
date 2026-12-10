@@ -28,7 +28,7 @@ public sealed class LikedLevelsBatch : MakersBatch
 
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
-        new PlannedCase(Canary, Levels.Mechanical, "the stat part is on all 11 judged stats, the origin comp is on gear defs with the right craftable flag, and the test colonist has an ideoligion"),
+        new PlannedCase(Canary, Levels.Mechanical, "with no Gear origin precept the stat part and apparel patch are off; with one they are on all 11 judged stats and ApparelScoreRaw; the origin comp is on gear defs with the right craftable flag, and the test colonist has an ideoligion"),
         new PlannedCase(SelfMadeCrafted, Levels.Mechanical, "Self-made liked: a flak vest made through the bill product step gives x1.05 sharp armour with a Gear origin line and tooltip line"),
         new PlannedCase(SelfMadeLoot, Levels.Mechanical, "Self-made liked: a flak vest generated as loot gives x0.95 sharp armour with a Gear origin line"),
         new PlannedCase(Gleaner, Levels.Mechanical, "Gleaner liked reverses both: crafted x0.95, loot x1.05; switching precepts takes effect on the next read"),
@@ -57,7 +57,17 @@ public sealed class LikedLevelsBatch : MakersBatch
             // ---- Canary ------------------------------------------------------------------------------------------------
             var c = ctx.Begin(Canary);
             c.Subject(believer);
-            var missing = GearOriginSetup.JudgedStats.Where(n => DefDatabase<StatDef>.GetNamedSilentFail(n)?.parts?.Any(p => p is StatPart_GearOrigin) != true).ToList();
+            bool HasPart(string n) => DefDatabase<StatDef>.GetNamedSilentFail(n)?.parts?.Any(p => p is StatPart_GearOrigin) == true;
+            bool ApparelPatched() => HarmonyLib.Harmony.GetPatchInfo(HarmonyLib.AccessTools.Method(typeof(JobGiver_OptimizeApparel), nameof(JobGiver_OptimizeApparel.ApparelScoreRaw)))
+                ?.Prefixes.Any(p => p.owner == MakersAndTakersMod.HarmonyId) == true;
+            SetBelief(ctx, ideo, null);
+            var withNoBelief = GearOriginSetup.JudgedStats.Where(HasPart).ToList();
+            bool patchedWithNoBelief = ApparelPatched();
+            c.Observe("statsWithPartNoBelief", string.Join(",", withNoBelief)).Observe("apparelPatchedNoBelief", patchedWithNoBelief);
+            c.Step(!GearOriginHooks.Active && withNoBelief.Count == 0 && !patchedWithNoBelief, "with no Gear origin precept in the game, no stat carries the part and apparel scoring is unpatched");
+            SetBelief(ctx, ideo, SelfMadeLiked);
+            c.Step(GearOriginHooks.Active && ApparelPatched(), "adding the precept turns the hooks on and patches apparel scoring");
+            var missing = GearOriginSetup.JudgedStats.Where(n => !HasPart(n)).ToList();
             var withoutQuality = GearOriginSetup.JudgedStats.Where(n => DefDatabase<StatDef>.GetNamedSilentFail(n)?.parts?.Any(p => p is StatPart_Quality) != true).ToList();
             c.Observe("statsMissingPart", string.Join(",", missing)).Observe("statsWithoutQuality", string.Join(",", withoutQuality));
             c.Step(missing.Count == 0, "every judged stat carries the Gear origin part");

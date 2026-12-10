@@ -32,12 +32,14 @@ public class GameComponent_ExistingGear : GameComponent
     public override void StartedNewGame()
     {
         MarkExistingGear();
+        GearOriginHooks.Sync();
     }
 
-    // On load, the first time the mod sees this save.
+    // On load, the first time the mod sees this save. Every load also sets the stat hooks for this game's ideoligions.
     public override void FinalizeInit()
     {
         if (!marked) MarkExistingGear();
+        GearOriginHooks.Sync();
     }
 
     /// <summary>Marks every weapon and apparel item the colony has as neutral, leaving ours alone. Returns how many changed.</summary>

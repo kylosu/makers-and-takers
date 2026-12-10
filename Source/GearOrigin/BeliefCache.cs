@@ -113,5 +113,10 @@ public static class BeliefCache
 [HarmonyPatch(typeof(Ideo), "RecachePrecepts")]
 internal static class Patch_Ideo_RecachePrecepts
 {
-    private static void Postfix() => BeliefCache.MarkDirty();
+    private static void Postfix()
+    {
+        BeliefCache.MarkDirty();
+        // While a game loads or is being set up, the ideoligions are not all there yet; the game component syncs once they are.
+        if (Current.ProgramState == ProgramState.Playing) GearOriginHooks.Sync();
+    }
 }

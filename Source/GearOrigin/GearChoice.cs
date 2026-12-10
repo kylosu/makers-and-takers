@@ -46,8 +46,10 @@ public partial class CompGearOrigin
     }
 }
 
-/// <summary>Tells the origin comp which pawn is choosing, for the duration of one apparel score.</summary>
-[HarmonyPatch(typeof(JobGiver_OptimizeApparel), nameof(JobGiver_OptimizeApparel.ApparelScoreRaw))]
+/// <summary>
+/// Tells the origin comp which pawn is choosing, for the duration of one apparel score. Patched onto
+/// <c>JobGiver_OptimizeApparel.ApparelScoreRaw</c> by <see cref="GearOriginHooks"/>, only while the precept is in play.
+/// </summary>
 public static class OptimizeApparelScorePatch
 {
     public static void Prefix(Pawn pawn) => CompGearOrigin.scoringPawn = pawn;
