@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
 
-  <!-- Both memes carry the same exclusion tag, so an ideoligion holds at most one. -->
+  <!-- Both memes carry the same exclusion tag, so an ideoligion holds at most one.
+       A zero randomization weight keeps them out of NPC ideoligions (and the editor's randomize button); players pick them by hand. -->
 
   <MemeDef>
     <defName>GearOrigin_SelfMade</defName>
@@ -10,6 +11,7 @@
     <iconPath>UI/Memes/MakersAndTakers/SelfMade</iconPath>
     <groupDef>Misc</groupDef>
     <impact>1</impact>
+    <randomizationSelectionWeightFactor>0</randomizationSelectionWeightFactor>
     <exclusionTags>
       <li>GearOriginSide</li>
     </exclusionTags>
@@ -67,6 +69,7 @@
     <iconPath>UI/Memes/MakersAndTakers/Gleaner</iconPath>
     <groupDef>Misc</groupDef>
     <impact>1</impact>
+    <randomizationSelectionWeightFactor>0</randomizationSelectionWeightFactor>
     <exclusionTags>
       <li>GearOriginSide</li>
     </exclusionTags>

@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Changed
+
+- Stopped other factions from rolling the Self-made and Gleaner memes when the game makes their ideoligions, so they never get the Gear origin precepts. The Randomize button in the ideoligion editor also skips these memes, but you can still pick them by hand.
+
 ## 0.1.5 - 2026-12-09
 
 ### Changed
