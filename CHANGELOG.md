@@ -7,6 +7,7 @@
 ### Changed
 
 - Stopped other factions from rolling the Self-made and Gleaner memes when the game makes their ideoligions, so they never get the Gear origin precepts. The Randomize button in the ideoligion editor also skips these memes, but you can still pick them by hand.
+- When no ideoligion in the game has the Gear origin precept, the mod now does no work when the game reads armour, insulation, accuracy or weapon damage, or when colonists choose apparel. Its checks turn on as soon as an ideoligion adopts the precept, and turn off again if every ideoligion drops it.
 
 ## 0.1.5 - 2026-12-09
 
