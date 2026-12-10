@@ -1,1 +1,1 @@
-0.1.5: Gear origin costs less on RimWorld 1.7. When no ideoligion in your game has the Gear origin precept, armour, insulation and accuracy reads now skip the mod's check entirely. Nothing changes in how gear is judged.
+0.1.6: Other factions no longer roll the Self-made and Gleaner memes, so their ideoligions never get the Gear origin precept. You can still pick the memes by hand. When no ideoligion in your game has the precept, the mod now does no work on armour, insulation, accuracy and weapon damage reads or when colonists choose apparel.
