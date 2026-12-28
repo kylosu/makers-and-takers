@@ -2,6 +2,15 @@
 
 <!-- Agent read route: read the newest entries; find others by searching `^## ` headings or `Post: not drafted`. -->
 
+## 2026-12-29: Old gear stays neutral when another mod's container breaks
+
+- Kind: mistake-fixed
+- What changed: A player reported that adding the mod to a running colony made everyone think nothing was colony-made, for -10 mood. An error in one container could stop the pass that marks existing gear neutral, and the save still recorded it as done. The pass now skips only that container, and a new settings button repairs affected saves. The player's own cause is not confirmed. Released in 0.1.7 for RimWorld 1.7.
+- Before: `Source/GearOrigin/GameComponent_ExistingGear.cs` at `fdea8af`
+- After: commit `eb4fe31`
+- Asset: not built
+- Post: not drafted
+
 ## 2026-12-06: Unique weapons keep who made them
 
 - Kind: mistake-fixed
