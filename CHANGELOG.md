@@ -2,6 +2,16 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Added
+
+- Added a button to the mod settings that makes all the gear your colony has now neutral, including loot and bought gear. Gear marked as colony-made stays colony-made. Use it if gear from before you added the mod counts as made outside the colony.
+
+### Fixed
+
+- Fixed gear from before you added the mod counting as made outside the colony when another mod's container caused an error on the first load. Self-made Loved pawns could lose up to 10 mood over it. In a save where this already happened, use the new settings button.
+
 ## 0.1.6 - 2026-12-10
 
 ### Changed

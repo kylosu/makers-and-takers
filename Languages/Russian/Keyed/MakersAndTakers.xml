@@ -32,4 +32,8 @@
 	<MakersAndTakers_TipWeapon>{0}: точность и урон x{1}</MakersAndTakers_TipWeapon>
 	<MakersAndTakers_DamageNote>{0}: урон x{1}, уже учтён в уроне выше</MakersAndTakers_DamageNote>
 	<MakersAndTakers_TipApparel>{0}: броня и утепление x{1}</MakersAndTakers_TipApparel>
+	<MakersAndTakers_Settings_NeutralGear>Сделать нынешнее снаряжение колонии нейтральным</MakersAndTakers_Settings_NeutralGear>
+	<MakersAndTakers_Settings_NeutralGear_Desc>Используйте, если снаряжение, которое было у колонии до установки мода, считается сделанным за пределами колонии. Работает только в загруженной игре.</MakersAndTakers_Settings_NeutralGear_Desc>
+	<MakersAndTakers_Settings_NeutralGear_Confirm>Сделать всё снаряжение, которое сейчас есть у колонии, нейтральным?\n\nЭто касается и трофеев, и купленного снаряжения. Снаряжение, сделанное в колонии, останется таковым. Отменить это нельзя.</MakersAndTakers_Settings_NeutralGear_Confirm>
+	<MakersAndTakers_Settings_NeutralGear_Done>Стало нейтральным предметов снаряжения: {0}</MakersAndTakers_Settings_NeutralGear_Done>
 </LanguageData>

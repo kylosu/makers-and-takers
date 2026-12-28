@@ -1,6 +1,8 @@
 using HarmonyLib;
 using MakersAndTakers.Events;
+using MakersAndTakers.GearOrigin;
 using MakersAndTakers.Model;
+using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -48,6 +50,8 @@ public class MakersAndTakersMod : Mod
             list.Gap(4f);
         }
         if (list.ButtonText("MakersAndTakers_Settings_Reset".Translate())) { settings.ResetToDefaults(); changed = true; }
+        list.Gap(4f);
+        DoNeutralGearButton(list.GetRect(30f));
         viewHeight = list.CurHeight;
         list.End();
         Widgets.EndScrollView();
@@ -55,6 +59,25 @@ public class MakersAndTakersMod : Mod
         // thoughts read the values live.
         if (changed) GearEvents.ApplySettings(settings.values);
     }
+
+    // For a save whose first pass missed gear: the saved flag stops the pass running again by itself.
+    private static void DoNeutralGearButton(Rect rect)
+    {
+        bool inGame = Current.ProgramState == ProgramState.Playing;
+        TooltipHandler.TipRegion(rect, "MakersAndTakers_Settings_NeutralGear_Desc".Translate());
+        if (!inGame) GUI.color = Color.gray;
+        bool clicked = Widgets.ButtonText(rect, "MakersAndTakers_Settings_NeutralGear".Translate(), active: inGame);
+        GUI.color = Color.white;
+        if (clicked) ConfirmNeutralGear();
+    }
+
+    /// <summary>Asks first, because loot marked neutral can't be told from other neutral gear afterwards.</summary>
+    public static void ConfirmNeutralGear() =>
+        Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("MakersAndTakers_Settings_NeutralGear_Confirm".Translate(), () =>
+        {
+            int changed = Current.Game.GetComponent<GameComponent_ExistingGear>().MarkExistingGear();
+            Messages.Message("MakersAndTakers_Settings_NeutralGear_Done".Translate(changed), MessageTypeDefOf.TaskCompletion, false);
+        }, destructive: true));
 
     private const float FieldWidth = 80f, UnitWidth = 24f;
     private readonly string[] buffers = new string[MakersAndTakersSettings.Rows.Count];

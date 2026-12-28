@@ -43,12 +43,16 @@ public sealed class SettingsWindowBatch : MakersBatch
             yield return Wait.Frames(20);
             var c = ctx.Begin(Shot);
             string path = Path.Combine(TestRunner.EvidenceRoot, "makers-settings-window.png");
+            // An earlier run's image would end the wait below before this one is taken.
+            File.Delete(path);
             ScreenCapture.CaptureScreenshot(path);
             for (int i = 0; i < 150 && !(File.Exists(path) && new FileInfo(path).Length > 0); i++) yield return Wait.Frames(2);
             ctx.Setup("Screenshot: " + path);
             c.Step(File.Exists(path) && Find.WindowStack.IsOpen(dialog), "the window is open and the screenshot was written");
             c.Conclude();
 
+            // Nobody is there to click when only the screenshot was asked for.
+            if (!ctx.Selected(ResetCase)) { dialog.Close(false); yield break; }
             var r = ctx.Begin(ResetCase);
             bool AtDefaults() => MakersAndTakersSettings.Rows.All(row => Mathf.Approximately(row.Get(values), row.Get(defaults)));
             for (int i = 0; i < 45 && !AtDefaults(); i++) yield return Wait.Seconds(2, true);

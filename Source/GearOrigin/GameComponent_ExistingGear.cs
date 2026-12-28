@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using MakersAndTakers.Model;
 using RimWorld;
@@ -45,7 +46,6 @@ public class GameComponent_ExistingGear : GameComponent
     /// <summary>Marks every weapon and apparel item the colony has as neutral, leaving ours alone. Returns how many changed.</summary>
     public int MarkExistingGear()
     {
-        marked = true;
         var gear = ColonyGear();
         int changed = 0;
         foreach (var thing in gear)
@@ -57,6 +57,8 @@ public class GameComponent_ExistingGear : GameComponent
             comp.mark = mark;
             changed++;
         }
+        // Last, so a pass that fails runs again on the next load.
+        marked = true;
         return changed;
     }
 
@@ -67,25 +69,63 @@ public class GameComponent_ExistingGear : GameComponent
     public static HashSet<Thing> ColonyGear()
     {
         var all = new HashSet<Thing>();
-        var found = new List<Thing>();
         foreach (var map in Find.Maps)
         {
-            if (!map.IsPlayerHome) continue;
-            ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForGroup(ThingRequestGroup.Everything), found, passCheck: IsColonyHolder);
-            all.UnionWith(found);
+            if (map.IsPlayerHome) AddMapContents(map, all, IsColonyHolder);
+            // Searched for here because the game's own list of a map's pawns also fails when a container throws.
+            var onMap = new HashSet<Thing>();
+            AddMapContents(map, onMap, AnyHolder);
+            foreach (var thing in onMap)
+                if (thing is Pawn { Dead: false } pawn && pawn.Faction == Faction.OfPlayer) AddContents(pawn, all, AnyHolder);
         }
-        foreach (var pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_OfPlayerFaction)
-        {
-            ThingOwnerUtility.GetAllThingsRecursively(pawn, found);
-            all.UnionWith(found);
-        }
+        foreach (var pawn in PawnsFinder.AllCaravansAndTravellingTransporters_Alive)
+            if (pawn.Faction == Faction.OfPlayer) AddContents(pawn, all, AnyHolder);
         return all;
+    }
+
+    private static bool AnyHolder(IThingHolder holder) => holder != null;
+
+    private static void AddMapContents(Map map, HashSet<Thing> all, Predicate<IThingHolder> passCheck)
+    {
+        all.UnionWith(map.listerThings.AllThings);
+        var holders = new List<IThingHolder>();
+        map.GetChildHolders(holders);
+        foreach (var holder in holders)
+            if (passCheck(holder)) AddContents(holder, all, passCheck);
+    }
+
+    // ThingOwnerUtility.GetAllThingsRecursively, except that a container that throws loses only its own contents. The game's
+    // version drops the whole search, so one broken container from another mod would leave all the colony's gear unmarked.
+    private static void AddContents(IThingHolder root, HashSet<Thing> all, Predicate<IThingHolder> passCheck)
+    {
+        var pending = new Stack<IThingHolder>();
+        var children = new List<IThingHolder>();
+        pending.Push(root);
+        while (pending.Count > 0)
+        {
+            var holder = pending.Pop();
+            children.Clear();
+            try
+            {
+                var held = holder.GetDirectlyHeldThings();
+                if (held != null) all.UnionWith(held);
+                holder.GetChildHolders(children);
+            }
+            catch (Exception e)
+            {
+                string type = holder.GetType().FullName;
+                Log.WarningOnce($"[Makers and Takers] Skipped a container while marking the colony's gear neutral: {type} threw {e}", type.GetHashCode()); // not translated
+            }
+            foreach (var child in children)
+                if (passCheck(child)) pending.Push(child);
+        }
     }
 
     // Visitors', traders', raiders' and prisoners' gear is not the colony's yet; a trade ship's stock is for sale.
     private static bool IsColonyHolder(IThingHolder holder) => holder switch
     {
         Pawn pawn => pawn.Faction == Faction.OfPlayer,
+        null => false,
         PassingShip => false,
         _ => true,
     };

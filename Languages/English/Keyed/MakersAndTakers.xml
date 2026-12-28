@@ -19,6 +19,11 @@
   <!-- Mod settings window. Percent rows are fractions of the stat; mood rows are mood points. -->
   <MakersAndTakers_Settings_Title>Makers and Takers</MakersAndTakers_Settings_Title>
   <MakersAndTakers_Settings_Reset>Reset to defaults</MakersAndTakers_Settings_Reset>
+  <MakersAndTakers_Settings_NeutralGear>Make the colony's current gear neutral</MakersAndTakers_Settings_NeutralGear>
+  <MakersAndTakers_Settings_NeutralGear_Desc>Use this if gear the colony had before you added the mod counts as made outside the colony. Only works in a loaded game.</MakersAndTakers_Settings_NeutralGear_Desc>
+  <MakersAndTakers_Settings_NeutralGear_Confirm>Make all the gear the colony has now neutral?\n\nThis includes loot and bought gear. Gear marked as colony-made stays colony-made. You can't undo this.</MakersAndTakers_Settings_NeutralGear_Confirm>
+  <!-- {0} is how many items changed. -->
+  <MakersAndTakers_Settings_NeutralGear_Done>Gear made neutral: {0}</MakersAndTakers_Settings_NeutralGear_Done>
   <MakersAndTakers_Setting_likedBonus>Liked bonus</MakersAndTakers_Setting_likedBonus>
   <MakersAndTakers_Setting_likedBonus_Desc>Stat bonus for gear that fits the belief, when the pawn only likes it.</MakersAndTakers_Setting_likedBonus_Desc>
   <MakersAndTakers_Setting_likedPenalty>Liked penalty</MakersAndTakers_Setting_likedPenalty>

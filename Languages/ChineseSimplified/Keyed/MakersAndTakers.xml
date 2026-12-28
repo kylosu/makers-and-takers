@@ -32,4 +32,8 @@
 	<MakersAndTakers_TipWeapon>{0}：精度和伤害 x{1}</MakersAndTakers_TipWeapon>
 	<MakersAndTakers_DamageNote>{0}：伤害 x{1}，已计入上方伤害</MakersAndTakers_DamageNote>
 	<MakersAndTakers_TipApparel>{0}：护甲和隔热 x{1}</MakersAndTakers_TipApparel>
+	<MakersAndTakers_Settings_NeutralGear>将殖民地现有装备设为中立</MakersAndTakers_Settings_NeutralGear>
+	<MakersAndTakers_Settings_NeutralGear_Desc>如果添加本模组之前殖民地已有的装备被视为殖民地外制造，请使用此按钮。仅在已载入的游戏中可用。</MakersAndTakers_Settings_NeutralGear_Desc>
+	<MakersAndTakers_Settings_NeutralGear_Confirm>要将殖民地现有的所有装备设为中立吗？\n\n这包括战利品和购买的装备。标记为殖民地制造的装备保持不变。此操作无法撤销。</MakersAndTakers_Settings_NeutralGear_Confirm>
+	<MakersAndTakers_Settings_NeutralGear_Done>已设为中立的装备：{0}</MakersAndTakers_Settings_NeutralGear_Done>
 </LanguageData>

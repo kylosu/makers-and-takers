@@ -144,7 +144,8 @@ public sealed class PreModSaveBatch : MakersBatch
 {
     private const string P = "makers.premod.";
     private const string QuickStart = P + "quickstart-marked", Simulated = P + "save-without-mod", Marks = P + "load-marks-existing",
-        KeepsOurs = P + "load-keeps-ours", Others = P + "load-skips-others", FitsBoth = P + "existing-fits-both", Once = P + "second-load-no-rerun";
+        KeepsOurs = P + "load-keeps-ours", Others = P + "load-skips-others", FitsBoth = P + "existing-fits-both", Once = P + "second-load-no-rerun",
+        Broken = P + "broken-holder-still-marks", Repair = P + "repair-button-marks-existing";
 
     public override string Id => "makers-premod-save";
     public override int RunAllOrder => 21;
@@ -159,6 +160,8 @@ public sealed class PreModSaveBatch : MakersBatch
         new PlannedCase(Others, Levels.Mechanical, "loot carried by a visitor from another faction stays unmarked"),
         new PlannedCase(FitsBoth, Levels.Mechanical, "existing apparel is unchanged for Self-made liked and Gleaner liked, with no breakdown line"),
         new PlannedCase(Once, Levels.Mechanical, "after a second save and load, loot gained after the first load is still outside and 5% worse for Self-made liked"),
+        new PlannedCase(Broken, Levels.Mechanical, "when another mod's container throws during the pass, the colony's gear is still marked neutral and the pass is recorded"),
+        new PlannedCase(Repair, Levels.Mechanical, "in a save already recorded as done, confirming the settings button marks missed gear neutral and leaves colony-made gear ours"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -302,6 +305,61 @@ public sealed class PreModSaveBatch : MakersBatch
             c.Step(ExistingGearKit.Component()?.marked == true, "the pass is still recorded after the second load");
             ExistingGearKit.CheckOutside(ctx, c, believer.Ideo, later, "the vest gained after the first load");
             c.Conclude();
+
+            // ---- A container from another mod that throws, on the first load of a save without the mod ------------------
+            c = ctx.Begin(Broken);
+            c.Subject(believer);
+            var existing = ExistingGearKit.Component();
+            foreach (var t in ExistingGearKit.ColonyGear(map))
+                if (Comp(t).mark == OriginMark.Neutral) Comp(t).mark = OriginMark.Unmarked;
+            existing.marked = false;
+            var broken = new ThrowingHolderComp { parent = believer };
+            believer.AllComps.Add(broken);
+            ctx.Setup($"Developer cleared the neutral marks and the pass's flag, and gave {believer.LabelShort} a container that throws when read");
+            string thrown = null;
+            // The game logs an exception from FinalizeInit and carries on, so this does the same.
+            try { existing.FinalizeInit(); }
+            catch (System.Exception e) { thrown = e.GetType().Name + ": " + e.Message; }
+            finally { believer.AllComps.Remove(broken); }
+            var missed = ExistingGearKit.ColonyGear(map).Where(t => Comp(t).mark == OriginMark.Unmarked).ToList();
+            c.Observe("containerReads", broken.reads).Observe("thrown", thrown ?? "none").Observe("missed", ExistingGearKit.Describe(missed));
+            c.Step(broken.reads > 0, "the pass reached the throwing container");
+            c.Step(thrown == null, "the pass finished");
+            c.Step(missed.Count == 0, "no colony gear was left unmarked");
+            c.Step(existing.marked, "the pass is recorded");
+            c.Conclude();
+
+            c = ctx.Begin(Repair);
+            var crafted = ById(map, ctx.Recall("ours"));
+            var missedGear = ExistingGearKit.ColonyGear(map).Where(t => Comp(t).mark == OriginMark.Neutral).ToList();
+            foreach (var t in missedGear) Comp(t).mark = OriginMark.Unmarked;
+            existing.marked = true;
+            ctx.Setup($"Developer cleared {missedGear.Count} neutral marks with the pass recorded as done, as in a save the old pass failed on");
+            MakersAndTakersMod.ConfirmNeutralGear();
+            var dialog = Find.WindowStack.WindowOfType<Dialog_MessageBox>();
+            c.Step(dialog != null, "the button asks for confirmation");
+            c.Step(missedGear.Count > 0 && missedGear.All(t => Comp(t).mark == OriginMark.Unmarked), "nothing changes before confirming");
+            dialog?.buttonAAction();
+            dialog?.Close(false);
+            c.Step(missedGear.All(t => Comp(t).mark == OriginMark.Neutral), $"all {missedGear.Count} missed items are neutral");
+            c.Step(crafted != null && Comp(crafted).mark == OriginMark.Ours, "the crafted vest is still ours");
+            c.Conclude();
         }
+    }
+}
+
+/// <summary>Stands in for another mod's container that throws when its contents are read.</summary>
+public sealed class ThrowingHolderComp : ThingComp, IThingHolder
+{
+    public int reads;
+
+    public ThingOwner GetDirectlyHeldThings()
+    {
+        reads++;
+        throw new System.InvalidOperationException("test container");
+    }
+
+    public void GetChildHolders(List<IThingHolder> outChildren)
+    {
     }
 }
